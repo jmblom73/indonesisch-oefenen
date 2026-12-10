@@ -1794,7 +1794,7 @@ V.menulis = m => {
   ta.oninput = () => { upd(); clearTimeout(tm); tm = setTimeout(() => { S.d[w.id] = ta.value; save(); $("#saved").textContent = "Opgeslagen ✓"; }, 500); };
   $$("[data-ck]", m).forEach(c => c.onchange = () => { const a = $$("[data-ck]", m).map(x => x.checked); S.d[w.id + ":c"] = a; save(); });
   $("#done").onclick = () => { const a = $$("[data-ck]", m).map(x => x.checked), n = a.filter(Boolean).length; logIt("menulis", w.t, w.id, n, a.length); toast("Opgeslagen in je voortgang"); if (n === a.length) confetti(); };
-  $("#copy").onclick = () => { try { navigator.clipboard.writeText(ta.value); toast("Gekopieerd"); } catch (e) { ta.select(); } };
+  $("#copy").onclick = () => { const mis = () => { ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} toast(ok ? "Gekopieerd" : "Selecteer en kopieer de tekst"); }; try { navigator.clipboard.writeText(ta.value).then(() => toast("Gekopieerd"), mis); } catch (e) { mis(); } };
   if (sample) {
     $("#fbk").onclick = async () => {
       const txt = ta.value.trim(); const out = $("#aiout");
