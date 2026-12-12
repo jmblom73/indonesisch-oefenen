@@ -32,7 +32,7 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
 .logo i:first-child{background:#E03131}.logo i:last-child{background:#fff}
 .logo b{position:absolute;inset:0;display:grid;place-items:center;font:800 16px/1 system-ui;color:#222;text-shadow:0 0 6px #fff;letter-spacing:-.5px}
 .brand{min-width:0;flex:1}.brand h1{margin:0;font-size:18px;line-height:1.15}.brand p{margin:0;color:var(--mut);font-size:13px}
-.tbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;cursor:pointer;flex:none}
+.tbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;cursor:pointer;flex:none}.tbtn:disabled{opacity:.4;cursor:default}@media (max-width:480px){.tbtn{padding:6px 7px}}
 nav.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 14px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;border-radius:14px;text-decoration:none;color:var(--mut);font-size:12px;background:var(--card);border:1px solid var(--line);min-width:0;transition:transform .15s}
 nav.tabs a span{font-size:19px;line-height:1.2}nav.tabs a em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.25}nav.tabs a small{font-size:10.5px;line-height:1.2;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -928,7 +928,7 @@ const app = $("#app");
 /* ---------- opslag ---------- */
 const KEY = "indonesisch-oefenen:v1";
 let storeOK = true;
-const blank = () => ({ lvl: "S", name: "", goal: 30, theme: "auto", rate: 0.9, v: {}, sc: {}, t: {}, h: [], e: {}, d: {}, r: {}, u: 0, seen: false, now: 0, my: [], bd: {}, gr: [], gl: [] });
+const blank = () => ({ lvl: "S", name: "", goal: 30, theme: "auto", fs: 100, rate: 0.9, v: {}, sc: {}, t: {}, h: [], e: {}, d: {}, r: {}, u: 0, seen: false, now: 0, my: [], bd: {}, gr: [], gl: [] });
 function load() { try { const raw = localStorage.getItem(KEY); const o = Object.assign(blank(), raw ? JSON.parse(raw) : {}); if (!D[o.lvl]) o.lvl = "S"; return o; } catch (e) { storeOK = false; return blank(); } }
 let S = load();
 function save() { if (typeof markProg === "function") markProg(); try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; } catch (e) { storeOK = false; } paintWarn(); if (typeof cloudQueue === "function") cloudQueue(); }
@@ -1002,7 +1002,10 @@ function weekStats(off) {
 
 /* ---------- thema ---------- */
 const hostTheme = /^(light|dark)$/.test(document.documentElement.dataset.theme || "") ? document.documentElement.dataset.theme : "";
-function applyTheme() { const r = document.documentElement; const t = S.theme === "light" || S.theme === "dark" ? S.theme : hostTheme; if (t) r.dataset.theme = t; else r.removeAttribute("data-theme"); }
+const FSZ = [90, 100, 112, 125, 140], FSZ_LBL = ["Klein", "Normaal", "Groot", "Groter", "Grootst"];
+const fsMax = () => innerWidth < 500 ? 125 : 140; // op een smalle telefoon past 140% niet
+const fsOf = () => Math.min(FSZ.includes(S.fs) ? S.fs : 100, fsMax());
+function applyTheme() { const r = document.documentElement; const t = S.theme === "light" || S.theme === "dark" ? S.theme : hostTheme; if (t) r.dataset.theme = t; else r.removeAttribute("data-theme"); const f = fsOf(); r.style.zoom = f === 100 ? "" : String(f / 100); const dn = document.getElementById("fsdn"), up = document.getElementById("fsup"); if (dn) dn.disabled = f === FSZ[0]; if (up) up.disabled = f >= fsMax(); }
 applyTheme();
 
 /* ---------- spraak ---------- */
@@ -1158,7 +1161,7 @@ const go = (...p) => { location.hash = p.map(encodeURIComponent).join("/"); };
 addEventListener("hashchange", () => { stopSpeak(); if (chat.ctl) chat.ctl.abort(); if (dict && dict.active()) dict.stop().catch(() => {}); cur = parse(); render(); window.scrollTo({ top: 0 }); });
 
 function shell() {
-  app.innerHTML = '<header class="top"><div class="logo" aria-hidden="true"><i></i><i></i><b>ID</b></div><div class="brand"><h1>Bahasa Indonesia Oefenen</h1><p translate="no">Niveau <b id="lvlname"></b></p></div><button class="tbtn" data-a="theme" id="themebtn" aria-label="Licht of donker"></button></header>' +
+  app.innerHTML = '<header class="top"><div class="logo" aria-hidden="true"><i></i><i></i><b>ID</b></div><div class="brand"><h1>Bahasa Indonesia Oefenen</h1><p translate="no">Niveau <b id="lvlname"></b></p></div><button class="tbtn" data-a="fsdn" id="fsdn" aria-label="Kleinere letters" title="Kleinere letters">A−</button><button class="tbtn" data-a="fsup" id="fsup" aria-label="Grotere letters" title="Grotere letters">A+</button><button class="tbtn" data-a="theme" id="themebtn" aria-label="Licht of donker"></button></header>' +
     '<nav class="tabs" aria-label="Onderdelen">' + SEC.map(s => '<a href="#' + s[0] + '" data-v="' + s[0] + '" style="--c:' + SECCOL[s[0]] + '"><span aria-hidden="true">' + s[3] + "</span><em>" + s[1] + '</em><small lang="nl">' + s[2] + "</small></a>").join("") + "</nav>" +
     '<div id="storewarn" class="warn" hidden>Je browser blokkeert opslag. Je voortgang wordt nu niet bewaard. Gebruik de voortgangscode op Beranda om je werk mee te nemen.</div><main id="main"></main>';
 }
@@ -1168,7 +1171,7 @@ function render() {
   document.body.dataset.view = cur.view;
   $$("nav.tabs a").forEach(a => { if (a.dataset.v === cur.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   $("#lvlname").textContent = LVLNAME[S.lvl];
-  $("#themebtn").textContent = { auto: "\u{1F313}", light: "☀️", dark: "\u{1F319}" }[S.theme || "auto"];
+  $("#themebtn").textContent = { auto: "\u{1F313}", light: "☀️", dark: "\u{1F319}" }[S.theme || "auto"]; applyTheme();
   paintWarn();
   const m = $("#main"); m.innerHTML = "";
   (V[cur.view] || V.beranda)(m);
@@ -1299,7 +1302,7 @@ V.beranda = m => {
     '<label>Je naam (voor de begroeting)<input type="text" id="nm" value="' + esc(S.name) + '" placeholder="bijv. Jeroen"></label>' +
     '<label>Dagdoel<select id="goal">' + [15, 30, 60, 90].map(n => '<option value="' + n + '"' + (S.goal === n ? " selected" : "") + ">" + n + " minuten per dag</option>").join("") + "</select></label>" +
     '<label>Spreeksnelheid<select id="rate">' + [[0.7, "Langzaam"], [0.9, "Normaal"], [1.05, "Snel"]].map(r => '<option value="' + r[0] + '"' + (Math.abs(S.rate - r[0]) < .01 ? " selected" : "") + ">" + r[1] + "</option>").join("") + "</select></label>" +
-    '<label>Weergave<select id="thm">' + [["auto", "Automatisch"], ["light", "Licht"], ["dark", "Donker"]].map(r => '<option value="' + r[0] + '"' + (S.theme === r[0] ? " selected" : "") + ">" + r[1] + "</option>").join("") + "</select></label></div>" +
+    '<label>Weergave<select id="thm">' + [["auto", "Automatisch"], ["light", "Licht"], ["dark", "Donker"]].map(r => '<option value="' + r[0] + '"' + (S.theme === r[0] ? " selected" : "") + ">" + r[1] + "</option>").join("") + "</select></label>" + '<label>Lettergrootte<select id="fsz">' + FSZ.map((f, i) => '<option value="' + f + '"' + (fsOf() === f ? " selected" : "") + ">" + FSZ_LBL[i] + "</option>").join("") + "</select></label></div>" +
     '<label style="display:block;margin-top:12px">Stem<select id="vsel">' + [["auto", "Automatisch"], ["claude", "Claude-stem"], ["browser", "Stem van de browser"]].map(r => '<option value="' + r[0] + '"' + ((S.voice || "auto") === r[0] ? " selected" : "") + ">" + r[1] + "</option>").join("") + "</select></label>" +
     '<div class="row" style="margin-top:10px"><button class="btn sm" data-a="voicetest">\u{1F50A} Stem testen</button><span class="small mut" id="voiceinfo"></span></div><p class="small mut" id="voicetip"></p></details>' +
     '<p class="small" id="cloudinfo" style="margin:0 0 10px"></p><details class="box"><summary>\u{1F511} Voortgangscode (opslaan en meenemen)</summary><p class="small mut">Met deze code zet je je voortgang over, bijvoorbeeld van de versie op je computer naar de online versie, of als reservekopie.</p><textarea id="mycode" readonly style="min-height:80px;font-size:12px" translate="no"></textarea><div class="row" style="margin:8px 0 14px"><button class="btn sm" data-a="copycode">Kopieer code</button></div>' +
@@ -1313,6 +1316,7 @@ V.beranda = m => {
   $("#goal").onchange = e => { S.goal = +e.target.value; save(); paintToday(); };
   $("#rate").onchange = e => { S.rate = +e.target.value; save(); };
   $("#thm").onchange = e => { S.theme = e.target.value; save(); applyTheme(); render(); };
+  $("#fsz").onchange = e => { S.fs = +e.target.value; save(); applyTheme(); };
 };
 function paintVoiceInfo() {
   const el = $("#voiceinfo"), tip = $("#voicetip"); if (!el) return;
@@ -1921,6 +1925,8 @@ function badgeBox() {
 
 /* ---------- knoppen ---------- */
 const H = {
+  fsdn() { const i = FSZ.indexOf(fsOf()); if (i > 0) { S.fs = FSZ[i - 1]; save(); applyTheme(); toast("Letters: " + FSZ_LBL[i - 1].toLowerCase()); } },
+  fsup() { const i = FSZ.indexOf(fsOf()); if (i < FSZ.length - 1 && FSZ[i + 1] <= fsMax()) { S.fs = FSZ[i + 1]; save(); applyTheme(); toast("Letters: " + FSZ_LBL[i + 1].toLowerCase()); } },
   theme() { const o = ["auto", "light", "dark"]; S.theme = o[(o.indexOf(S.theme || "auto") + 1) % 3]; save(); applyTheme(); render(); toast({ auto: "Weergave: automatisch", light: "Weergave: licht", dark: "Weergave: donker" }[S.theme]); },
   seen() { S.seen = true; save(); const w = $("#welcome"); if (w) w.remove(); },
   now() { const t = nextTask(); S.now = (S.now || 0) + 1; S.seen = true; save(); go(...t.href); },
@@ -1935,7 +1941,7 @@ const H = {
     if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Klik nog een keer om te verwijderen"; setTimeout(() => { if (b.isConnected) { b.dataset.arm = ""; b.textContent = "Verwijder"; } }, 4000); return; }
     S[key] = (S[key] || []).filter(x => x.id !== id); ["", "dt:", "nz:"].forEach(p => delete S.sc[p + id]); save(); toast("Verwijderd"); go(key === "gr" ? "membaca" : "mendengar");
   },
-  wipeall() { if (!confirmWipe("wipeall")) return; const keep = { lvl: S.lvl, name: S.name, goal: S.goal, theme: S.theme, rate: S.rate, voice: S.voice, seen: true };
+  wipeall() { if (!confirmWipe("wipeall")) return; const keep = { lvl: S.lvl, name: S.name, goal: S.goal, theme: S.theme, fs: S.fs, rate: S.rate, voice: S.voice, seen: true };
     pend = 0; S = Object.assign(blank(), keep, { z: Date.now() }); if (keep.voice === undefined) delete S.voice; save(); if (cloud.db) { cloud.lastHist = ""; cloudPush(true); } render(); toast("Alles gewist. Selamat mulai: dag 1!"); },
   wipe() { if (!confirmWipe()) return; S.v = {}; S.r = {}; S.sc = {}; S.e = {}; save(); render(); toast("Voortgang gewist"); }
 };
@@ -1951,7 +1957,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") stopSpeak();
 /* ---------- opslag in het Claude-account ---------- */
 // Per persoon privé: data/users/<id>/progress en /history. Niemand anders kan dit lezen.
 const cloud = { db: null, uid: null, state: "local", lastProg: "", lastHist: "", histAt: 0, busy: false, again: false, timer: 0, pulledAt: 0 };
-const PROG_KEYS = ["lvl", "name", "goal", "theme", "rate", "voice", "v", "r", "sc", "e", "d", "seen", "now", "my", "bd", "gr", "gl", "z"];
+const PROG_KEYS = ["lvl", "name", "goal", "theme", "fs", "rate", "voice", "v", "r", "sc", "e", "d", "seen", "now", "my", "bd", "gr", "gl", "z"];
 const progOf = s => { const o = {}; PROG_KEYS.forEach(k => { if (s[k] !== undefined) o[k] = s[k]; }); return o; };
 let lastLocalProg = JSON.stringify(progOf(S));
 function markProg() { const p = JSON.stringify(progOf(S)); if (p !== lastLocalProg) { lastLocalProg = p; S.u = Date.now(); } }
