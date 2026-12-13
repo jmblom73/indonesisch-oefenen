@@ -1307,7 +1307,8 @@ V.beranda = m => {
     '<div class="row" style="margin-top:10px"><button class="btn sm" data-a="voicetest">\u{1F50A} Stem testen</button><span class="small mut" id="voiceinfo"></span></div><p class="small mut" id="voicetip"></p></details>' +
     '<p class="small" id="cloudinfo" style="margin:0 0 10px"></p><details class="box"><summary>\u{1F511} Voortgangscode (opslaan en meenemen)</summary><p class="small mut">Met deze code zet je je voortgang over, bijvoorbeeld van de versie op je computer naar de online versie, of als reservekopie.</p><textarea id="mycode" readonly style="min-height:80px;font-size:12px" translate="no"></textarea><div class="row" style="margin:8px 0 14px"><button class="btn sm" data-a="copycode">Kopieer code</button></div>' +
     '<label>Code van een andere computer plakken<textarea id="incode" style="min-height:70px;font-size:12px" placeholder="ID1...."></textarea></label><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="restore">Herstel voortgang</button><span class="small mut" id="restinfo"></span></div></details>' +
-    vidBox("beranda", "zo werkt de app");
+    vidBox("beranda", "zo werkt de app") +
+    '<p class="small mut" style="text-align:center;margin-top:22px">Bahasa Indonesia Oefenen · versie 12a<br>© 2026 jmblom73 · Licentie: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.nl" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>';
   paintToday(); paintCloud(); paintDesk(); paintVoiceInfo();
   $("#vsel").onchange = e => { S.voice = e.target.value; save(); refreshVoiceUI(hasVoice()); };
   $("#mycode").value = makeCode();
