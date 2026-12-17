@@ -64,7 +64,8 @@ h3{margin:0 0 8px;font-size:18px}h4{margin:14px 0 6px;font-size:15px}
 .pbar i{display:block;height:100%;background:var(--cc,var(--c));border-radius:9px;transition:width .6s}
 .chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 14%,var(--card));color:color-mix(in srgb,var(--c) 80%,var(--tx))}
 .chip.ok{background:var(--okb);color:var(--ok)}
-.lvl{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px}
+.lvl{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:3px}
+@media (max-width:420px){.lvl button{padding:7px 10px}}
 .lvl button{border:0;background:transparent;padding:7px 14px;border-radius:11px;cursor:pointer;font-weight:600;color:var(--mut)}
 .lvl button[aria-pressed=true]{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
 details.box>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
@@ -1335,7 +1336,7 @@ V.beranda = m => {
     '<p class="small" id="cloudinfo" style="margin:0 0 10px"></p><details class="box"><summary>\u{1F511} Voortgangscode (opslaan en meenemen)</summary><p class="small mut">Met deze code zet je je voortgang over, bijvoorbeeld van de versie op je computer naar de online versie, of als reservekopie.</p><textarea id="mycode" readonly style="min-height:80px;font-size:12px" translate="no"></textarea><div class="row" style="margin:8px 0 14px"><button class="btn sm" data-a="copycode">Kopieer code</button></div>' +
     '<label>Code van een andere computer plakken<textarea id="incode" style="min-height:70px;font-size:12px" placeholder="ID1...."></textarea></label><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="restore">Herstel voortgang</button><span class="small mut" id="restinfo"></span></div></details>' +
     vidBox("beranda", "zo werkt de app") +
-    '<p class="small mut" style="text-align:center;margin-top:22px">Bahasa Indonesia Oefenen · versie 13<br>© 2026 jmblom73 · Licentie: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.nl" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>';
+    '<p class="small mut" style="text-align:center;margin-top:22px">Bahasa Indonesia Oefenen · versie 13a<br>© 2026 jmblom73 · Licentie: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.nl" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>';
   paintToday(); paintCloud(); paintDesk(); paintVoiceInfo();
   $("#vsel").onchange = e => { S.voice = e.target.value; save(); refreshVoiceUI(hasVoice()); };
   $("#mycode").value = makeCode();
